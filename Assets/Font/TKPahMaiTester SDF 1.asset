@@ -368,6 +368,58 @@ MonoBehaviour:
       m_LigatureGlyphID: 202
     - m_ComponentGlyphIDs: cb000000cb000000
       m_LigatureGlyphID: 203
+    - m_ComponentGlyphIDs: b0000000af000000
+      m_LigatureGlyphID: 175
+    - m_ComponentGlyphIDs: b0000000b0000000
+      m_LigatureGlyphID: 176
+    - m_ComponentGlyphIDs: b0000000b1000000
+      m_LigatureGlyphID: 177
+    - m_ComponentGlyphIDs: b0000000b2000000
+      m_LigatureGlyphID: 178
+    - m_ComponentGlyphIDs: b0000000b3000000
+      m_LigatureGlyphID: 179
+    - m_ComponentGlyphIDs: b0000000b4000000
+      m_LigatureGlyphID: 180
+    - m_ComponentGlyphIDs: b0000000b5000000
+      m_LigatureGlyphID: 181
+    - m_ComponentGlyphIDs: b0000000b6000000
+      m_LigatureGlyphID: 182
+    - m_ComponentGlyphIDs: b0000000b7000000
+      m_LigatureGlyphID: 183
+    - m_ComponentGlyphIDs: b0000000b8000000
+      m_LigatureGlyphID: 184
+    - m_ComponentGlyphIDs: b0000000b9000000
+      m_LigatureGlyphID: 185
+    - m_ComponentGlyphIDs: b0000000c6000000
+      m_LigatureGlyphID: 198
+    - m_ComponentGlyphIDs: b0000000cc000000
+      m_LigatureGlyphID: 204
+    - m_ComponentGlyphIDs: b8000000af000000
+      m_LigatureGlyphID: 175
+    - m_ComponentGlyphIDs: b8000000b0000000
+      m_LigatureGlyphID: 176
+    - m_ComponentGlyphIDs: b8000000b1000000
+      m_LigatureGlyphID: 177
+    - m_ComponentGlyphIDs: b8000000b2000000
+      m_LigatureGlyphID: 178
+    - m_ComponentGlyphIDs: b8000000b3000000
+      m_LigatureGlyphID: 179
+    - m_ComponentGlyphIDs: b8000000b4000000
+      m_LigatureGlyphID: 180
+    - m_ComponentGlyphIDs: b8000000b5000000
+      m_LigatureGlyphID: 181
+    - m_ComponentGlyphIDs: b8000000b6000000
+      m_LigatureGlyphID: 182
+    - m_ComponentGlyphIDs: b8000000b7000000
+      m_LigatureGlyphID: 183
+    - m_ComponentGlyphIDs: b8000000b8000000
+      m_LigatureGlyphID: 184
+    - m_ComponentGlyphIDs: b8000000b9000000
+      m_LigatureGlyphID: 185
+    - m_ComponentGlyphIDs: b8000000c6000000
+      m_LigatureGlyphID: 198
+    - m_ComponentGlyphIDs: b8000000cc000000
+      m_LigatureGlyphID: 204
     m_GlyphPairAdjustmentRecords: []
     m_MarkToBaseAdjustmentRecords: []
     m_MarkToMarkAdjustmentRecords: []

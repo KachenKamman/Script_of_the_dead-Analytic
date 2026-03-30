@@ -805,11 +805,11 @@ PlayerSettings:
   captureStartupLogs: {}
   activeInputHandler: 2
   windowsGamepadBackendHint: 0
-  cloudProjectId: f59a12fb-4d87-475e-a0a3-1d5dce0657ce
+  cloudProjectId: 098cae33-0a80-4cc6-8907-642ded52ab4e
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
   projectName: TestProject
-  organizationId: unity_bf4d1181f83a0d3c8a8d
+  organizationId: unity_414031f53620e9f66efa
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0
   hmiLoadingImage: {fileID: 0}

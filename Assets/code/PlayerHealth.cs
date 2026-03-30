@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
+
 public class PlayerHealth : MonoBehaviour
 {
     [Header("Settings")]
@@ -8,15 +9,17 @@ public class PlayerHealth : MonoBehaviour
 
     [Header("References")]
     public Slider healthBar;
+   
     // public GameTimer gameTimer; 
-
-    void Start()
+    
+    async void Start()
     {
         if (healthBar != null)
         {
             healthBar.maxValue = health; 
             healthBar.value = health;   
         }
+        
     }
 
     public void TakeDamage(float amount) {
@@ -26,10 +29,12 @@ public class PlayerHealth : MonoBehaviour
         
         if (health <= 0) {
             Debug.Log("Game Over!");
+           
             if (GameManager.instance != null) 
             {
                 GameManager.instance.GameOver();
             }
+            
         }
     }
 
@@ -64,4 +69,5 @@ public class PlayerHealth : MonoBehaviour
             Destroy(other.gameObject); // ลูกน้องตายทันที
         }
     }
+    
 }
