@@ -1,8 +1,8 @@
-using TMPro;
-using Unity.Services.Analytics;
+using System.Collections.Generic;
 using Unity.Services.Core;
+using Unity.Services.Analytics;
 using UnityEngine;
-using UnityEngine.SceneManagement; // ใช้สำหรับโหลดฉากใหม่
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
@@ -11,44 +11,66 @@ public class GameManager : MonoBehaviour
     [Header("UI Panels")]
     public GameObject gameOverPanel;
     public GameObject victoryPanel;
-    public TextMeshProUGUI scoreText;
 
     [Header("Game State")]
     public bool isGameEnded = false;
-
-    private bool isAnalyticsInitialized = false;
     private float runStartTime;
+    private bool isAnalyticsInitialized = false;
+
+    // --- ตัวแปรสำหรับเก็บข้อมูล Analytics ---
+    private int restartCount = 0; // สำหรับคำนวณ Replay Rate
 
     void Awake()
     {
-        if (instance == null) instance = this;
+        if (instance == null)
+        {
+            instance = this;
+            DontDestroyOnLoad(gameObject); // ให้ GameManager อยู่ข้าม Scene เพื่อเก็บค่า Restart
+        }
         else Destroy(gameObject);
     }
 
     async void Start()
     {
-        // 1. Initialize Analytics เมื่อเริ่มเกม
+        runStartTime = Time.time; // เริ่มจับเวลา Session ของด่านนี้
+
         try
         {
-            if (UnityServices.State == ServicesInitializationState.Uninitialized)
-            {
-                await UnityServices.InitializeAsync();
-                AnalyticsService.Instance.StartDataCollection();
-                isAnalyticsInitialized = true;
-                Debug.Log("<color=green>Analytics Initialized in GameManager!</color>");
-            }
-            else
-            {
-                isAnalyticsInitialized = true;
-            }
-
-            // 2. เริ่มจับเวลาและส่ง Event เริ่มเกม
-            SendRunStartedEvent();
+            await UnityServices.InitializeAsync();
+            AnalyticsService.Instance.StartDataCollection();
+            isAnalyticsInitialized = true;
+            Debug.Log("Unity Analytics Initialized Successfully");
         }
         catch (System.Exception e)
         {
-            Debug.LogError($"Analytics Initialization Failed: {e.Message}");
+            Debug.LogError("Analytics Initialization Failed: " + e.Message);
         }
+    }
+
+    // ฟังก์ชันส่งข้อมูลไปยัง Unity Cloud
+    private void SendGameplayAnalytics(bool isWin)
+    {
+        if (!isAnalyticsInitialized) return;
+
+        // 1. คำนวณ Session Length (เวลาที่ใช้ในด่านนี้)
+        float sessionLength = Time.time - runStartTime;
+
+        // 2. ระบุ Level Name
+        string currentLevel = SceneManager.GetActiveScene().name;
+
+        // 3. สร้าง Custom Event "LevelReport"
+        Dictionary<string, object> parameters = new Dictionary<string, object>
+        {
+            { "levelName", currentLevel },
+            { "sessionLength", (int)sessionLength }, // ส่งเป็นวินาที
+            { "isCompleted", isWin },               // Level Completion Rate (True/False)
+            { "replayCount", restartCount }         // Replay Rate (ดูว่ากดเริ่มใหม่กี่ครั้ง)
+        };
+
+        AnalyticsService.Instance.RecordEvent(new CustomEvent("LevelReport") { { "isCompleted", isWin }, { "replayCount", restartCount }, { "sessionLength", (int)sessionLength } });
+        AnalyticsService.Instance.Flush(); // ส่งข้อมูลทันที
+
+        Debug.Log($"Analytics Sent: Win={isWin}, Time={sessionLength}s, Replays={restartCount}");
     }
 
     public void GameOver()
@@ -56,7 +78,8 @@ public class GameManager : MonoBehaviour
         if (isGameEnded) return;
         isGameEnded = true;
 
-        Debug.Log("YOU DIED!");
+        SendGameplayAnalytics(false); // ส่งข้อมูลว่าไม่ผ่านด่าน (Completion Rate = false)
+
         if (gameOverPanel != null) gameOverPanel.SetActive(true);
         Time.timeScale = 0f;
     }
@@ -66,84 +89,18 @@ public class GameManager : MonoBehaviour
         if (isGameEnded) return;
         isGameEnded = true;
 
-        Debug.Log("MISSION COMPLETE!");
+        SendGameplayAnalytics(true); // ส่งข้อมูลว่าผ่านด่าน (Completion Rate = true)
+
         if (victoryPanel != null) victoryPanel.SetActive(true);
         Time.timeScale = 0f;
     }
 
     public void RestartGame()
     {
+        restartCount++; // เพิ่มจำนวนการเล่นใหม่
         Time.timeScale = 1f;
+        isGameEnded = false;
+        runStartTime = Time.time; // รีเซ็ตเวลาเริ่มเล่นใหม่
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-    }
-
-    public void QuitGame()
-    {
-        Debug.Log("Quitting Game...");
-        Application.Quit();
-    }
-
-    // --- เพิ่มฟังก์ชันนี้สำหรับปุ่ม "Main Menu" ---
-    public void LoadMainMenu()
-    {
-        Time.timeScale = 1f; // คืนค่าเวลาก่อนเปลี่ยนฉาก
-        SceneManager.LoadScene("MainMenu"); // ต้องตั้งชื่อ Scene เมนูว่า "MainMenu"
-    }
-    private void SendRunStartedEvent()
-    {
-        if (!isAnalyticsInitialized) return;
-        runStartTime = Time.time;
-
-        try
-        {
-            AnalyticsService.Instance.RecordEvent(new CustomEvent("runStarted"));
-            Debug.Log("Analytics: runStarted"); // เพิ่มเช็กว่าเริ่มเก็บเวลา
-        }
-        catch (System.Exception e) { Debug.LogError("Analytics Error: " + e.Message); }
-    }
-
-    public void SendRunEndedEvent(bool isWin)
-    {
-        if (!isAnalyticsInitialized) return;
-
-        float playTimeSeconds = Time.time - runStartTime;
-
-        // ย้าย Log มาไว้ข้างบนก่อน เพื่อเช็กว่าฟังก์ชันนี้ถูกเรียกจริงๆ ไหม
-        Debug.Log($"[เตรียมส่งข้อมูล] Analytics: Run Ended | {(isWin ? "Win" : "Died")} | Time: {playTimeSeconds}s");
-
-        try
-        {
-            var endEvent = new CustomEvent("runEnded")
-            {
-                { "result", isWin ? "completed" : "died" },
-                { "playTimeSeconds", playTimeSeconds }
-            };
-
-            AnalyticsService.Instance.RecordEvent(endEvent);
-            AnalyticsService.Instance.Flush();
-            Debug.Log("<color=green>ส่งข้อมูล Analytics สำเร็จ!</color>"); // ถ้าถึงบรรทัดนี้แปลว่าส่งผ่าน
-        }
-        catch (System.Exception e)
-        {
-            Debug.LogError($"ส่งข้อมูล Analytics พลาด: {e.Message}");
-        }
-    }
-
-    public void SendPostDeathActionEvent(string actionType)
-    {
-        if (!isAnalyticsInitialized) return;
-
-        try
-        {
-            var actionEvent = new CustomEvent("postDeathAction")
-            {
-                { "actionTaken", actionType }
-            };
-            AnalyticsService.Instance.RecordEvent(actionEvent);
-            AnalyticsService.Instance.Flush();
-            Debug.Log($"<color=green>Analytics: postDeathAction ({actionType}) สำเร็จ!</color>");
-        }
-        catch (System.Exception e) { Debug.LogError("Analytics Error: " + e.Message); }
-
     }
 }
